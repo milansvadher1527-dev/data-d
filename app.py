@@ -150,10 +150,41 @@ def ui():
     lst.insert("end", *BRANCHES)
     lst.grid(row=6, column=1, padx=6)
 
+    tk.Label(root, text="Google Client ID").grid(row=9, column=0, sticky="w", padx=6)
+    tk.Label(root, text="Google Client Secret").grid(row=10, column=0, sticky="w", padx=6)
+    cid, secret = tk.Entry(root, width=45), tk.Entry(root, width=45, show="*")
+    cid.grid(row=9, column=1, pady=2)
+    secret.grid(row=10, column=1, pady=2)
+    auth = {"proc": None}
+    out = HOME / "auth.txt"
+
+    def watch(shown=False):
+        text = out.read_text(encoding="utf-8", errors="ignore")
+        link = re.search(r"http://127\.0\.0\.1:53682/auth\S+", text)
+        if link and not shown:
+            log("Browser न खुले तो यह link Chrome में डालें: " + link[0])
+            shown = True
+        if auth["proc"].poll() is None:
+            return root.after(1000, watch, shown)
+        saved_conf = CONF.read_text(encoding="utf-8") if CONF.exists() else ""
+        if auth["proc"].returncode == 0 and "token" in saved_conf:
+            log("✅ Google Drive जुड़ गया")
+        else:
+            log("❌ Drive नहीं जुड़ा: " + text[-600:])
+
     def drive():
-        log("Browser में Google login करके Allow दबाएँ")
-        subprocess.Popen([RCLONE, "--config", str(CONF), "config", "create", "gdrive",
-                          "drive", "scope=drive.file"], creationflags=NOWIN)
+        if auth["proc"] and auth["proc"].poll() is None:
+            return log("Login पहले से चालू है, browser देखें")
+        if not cid.get().strip() or not secret.get().strip():
+            return messagebox.showerror("गलती", "नीचे Google Client ID और Secret भरें")
+        log("Google login शुरू हो रहा है, एक ही बार दबाएँ")
+        with out.open("w") as f:
+            auth["proc"] = subprocess.Popen(
+                [RCLONE, "--config", str(CONF), "config", "create", "gdrive", "drive",
+                 "client_id=" + cid.get().strip(), "client_secret=" + secret.get().strip(),
+                 "scope=drive.file"],
+                stdin=subprocess.DEVNULL, stdout=f, stderr=f, creationflags=NOWIN)
+        watch()
 
     def start():
         job = {k: e.get().strip() for k, e in box.items()}
@@ -163,7 +194,7 @@ def ui():
             assert a <= b and all(job.values())
         except Exception:
             return messagebox.showerror("गलती", "सारे खाने, branch और सही तारीख भरें")
-        if "gdrive" not in (CONF.read_text(encoding="utf-8") if CONF.exists() else ""):
+        if "token" not in (CONF.read_text(encoding="utf-8") if CONF.exists() else ""):
             return messagebox.showerror("गलती", "पहले Google Drive जोड़ें")
         SAVED.write_text(json.dumps({k: job[k] for k in ("user", "gmail")}), encoding="utf-8")
         env = dict(os.environ, RHIS_JOB=json.dumps(job), PYINSTALLER_RESET_ENVIRONMENT="1")
