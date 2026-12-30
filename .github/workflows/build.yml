@@ -1,0 +1,23 @@
+name: Build RHIS exe
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        shell: pwsh
+        run: |
+          pip install requests pyinstaller
+          Invoke-WebRequest https://downloads.rclone.org/rclone-current-windows-amd64.zip -OutFile r.zip
+          Expand-Archive r.zip r
+          Copy-Item r\*\rclone.exe .
+          pyinstaller --onefile --windowed --name RHIS-Downloader --add-binary "rclone.exe;." app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RHIS-Downloader
+          path: dist/RHIS-Downloader.exe
