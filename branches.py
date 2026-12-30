@@ -1,0 +1,21 @@
+BRANCHES = {
+ "Krishna Shalby Hospital - A Unit of Shalby Limited": "17423313",
+ "SHALBY LIMITED": "17423312",
+ "SOCE GWALIOR": "17423471",
+ "SOCE LUCKNOW": "17423470",
+ "SOCE RAJKOT": "17423473",
+ "Shalby International Hospital": "17423474",
+ "Shalby Hospital, Indore": "17423317",
+ "Shalby Hospital, Jabalpur - In Association with SMJ Trust": "17423318",
+ "Shalby Hospital, Jaipur": "17423461",
+ "Shalby Hospital, Mohali": "17423460",
+ "Shalby Hospital, Naroda": "17423314",
+ "Shalby Hospital, Surat": "17423463",
+ "Shalby Hospital, Vapi": "17423464",
+ "Shalby Hospitals Mumbai Private Limited": "17423468",
+ "Shalby Limited - Jodhpur OPD Clinic": "17423469",
+ "Shalby Limited – Corporate": "17423467",
+ "Vijay Shalby Hospital, A Unit of Shalby Limited": "17423315",
+ "Vrundavan Shalby Hospitals Limited": "17423475",
+ "Zynova Hospitals Pvt. Ltd.": "17423465"
+}
