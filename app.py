@@ -98,8 +98,15 @@ def fetch(session, report, name, a, b):
     else:
         r = requests.get(REPORT, params=query, timeout=1800)
     d = r.content
-    if not r.ok or len(d) < 100 or d[:300].lstrip().lower().startswith((b"<!doctype html", b"<html", b"<?xml")):
-        raise RuntimeError(f"Excel की जगह गलत जवाब (status {r.status_code})")
+    head = d[:2000].lstrip().lower()
+    is_page = head.startswith((b"<!doctype html", b"<html")) or (
+        head.startswith(b"<?xml") and b"office:spreadsheet" not in head)
+    if not r.ok or len(d) < 100 or is_page:
+        text = d.decode("utf-8", "ignore")
+        text = re.sub(r"(?is)<(style|script).*?</\1>|<[^>]+>", " ", text)
+        text = " ".join(text.split())[:700]
+        raise RuntimeError(f"Excel की जगह गलत जवाब (status {r.status_code}, "
+                           f"{len(d)} bytes): {text}")
     return d
 
 
@@ -343,6 +350,5 @@ def ui():
         root.after(3000, refresh)
     refresh()
     root.mainloop()
-
 
 worker() if "--worker" in sys.argv else ui()
